@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuickRider - Dispatch Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen">
+
+    <div class="bg-white p-8 rounded-lg shadow-lg w-full max-w-md">
+        <h2 class="text-2xl font-bold text-center text-blue-600 mb-6">QuickRider Dispatch</h2>
+        <p class="text-sm text-gray-500 text-center mb-6">Book a rider in Port Harcourt</p>
+
+        <form id="deliveryForm" class="space-y-4">
+            
+            <div>
+                <label class="block text-gray-700 text-sm font-bold mb-2">Pickup Address</label>
+                <input type="text" id="pickup" placeholder="e.g., 12 Elelenwa Road" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:border-blue-500" required>
+            </div>
+
+            <div>
+                <label class="block text-gray-700 text-sm font-bold mb-2">Drop-off Address</label>
+                <input type="text" id="dropoff" placeholder="e.g., 50 Aba Road" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:border-blue-500" required>
+            </div>
+
+            <div>
+                <label class="block text-gray-700 text-sm font-bold mb-2">Item Description</label>
+                <input type="text" id="item" placeholder="What are we moving?" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:border-blue-500" required>
+            </div>
+
+            <div>
+                <label class="block text-gray-700 text-sm font-bold mb-2">Receiver's Phone</label>
+                <input type="tel" id="phone" placeholder="080..." class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:border-blue-500" required>
+            </div>
+
+            <button type="submit" class="w-full bg-blue-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-blue-700 transition duration-300">
+                Find a Rider Now
+            </button>
+        </form>
+
+        <div id="statusMessage" class="mt-4 text-center font-bold hidden"></div>
+    </div>
+
+    <script>
+
+        // 1. Grab the form element
+        const form = document.getElementById('deliveryForm');
+        const statusMessage = document.getElementById('statusMessage');
+
+        // 2. Listen for the user clicking "Find a Rider Now"
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault(); // Stop the page from refreshing
+
+            // 3. Package our data payload
+            const orderData = {
+                pickup: document.getElementById('pickup').value,
+                dropoff: document.getElementById('dropoff').value,
+                item: document.getElementById('item').value,
+                phone: document.getElementById('phone').value
+            };
+
+            statusMessage.classList.remove('hidden');
+            statusMessage.className = "mt-4 text-center font-bold text-blue-600";
+            statusMessage.innerText = "Broadcasting to local riders...";
+
+            try {
+                // 4. Send the POST request to Port 3000
+                const response = await fetch('http://10.145.185.86:3000/order', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(orderData) // Convert our data to a JSON string
+                });
+
+                const result = await response.json();
+
+                // 5. Handle the Server's Reply
+                if (response.ok) {
+                    statusMessage.className = "mt-4 text-center font-bold text-green-600";
+                    statusMessage.innerText = result.message;
+                    form.reset(); // Clear the form for the next order
+                }
+            } catch (error) {
+                statusMessage.className = "mt-4 text-center font-bold text-red-600";
+                statusMessage.innerText = "Error: Could not reach the server.";
+            }
+        });
+    </script>
+</body>
+</html>
